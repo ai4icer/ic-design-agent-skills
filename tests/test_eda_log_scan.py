@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Offline tests for scripts/eda_log_scan.py.
+
+Run: python3 -m unittest discover -s tests -v
+"""
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import eda_log_scan  # noqa: E402
+
+SAMPLE = """\
+INFO: synthesis started
+WARNING: unused pin clk2
+Critical Warning: timing constraint missing
+ERROR: module foo not found
+WNS: -0.123 ns  TNS: -1.456 ns
+Timing requirements not met: timing violation detected
+INFO: done
+"""
+
+
+class TestScanLog(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.NamedTemporaryFile(
+            "w", suffix=".log", delete=False)
+        tmp.write(SAMPLE)
+        tmp.close()
+        self.path = tmp.name
+
+    def test_counts_and_no_double_count(self):
+        result = eda_log_scan.scan_log(self.path)
+        self.assertEqual(result["lines"], 7)
+        # "Critical Warning" is an error only, not also a warning.
+        self.assertEqual(result["counts"],
+                         {"error": 2, "warning": 1, "slack": 1,
+                          "timing_fail": 1})
+
+    def test_limit_caps_samples_not_counts(self):
+        result = eda_log_scan.scan_log(self.path, limit=1)
+        self.assertEqual(result["counts"]["error"], 2)
+        self.assertEqual(len(result["hits"]["error"]), 1)
+
+    def test_negative_limit_rejected(self):
+        with self.assertRaises(ValueError):
+            eda_log_scan.scan_log(self.path, limit=-1)
+
+    def test_fail_on_error_exit_code(self):
+        with redirect_stdout(StringIO()):
+            self.assertEqual(eda_log_scan.main([self.path]), 0)
+            self.assertEqual(
+                eda_log_scan.main([self.path, "--fail-on-error"]), 1)
+
+    def test_json_output(self):
+        buf = StringIO()
+        with redirect_stdout(buf):
+            self.assertEqual(eda_log_scan.main([self.path, "--json"]), 0)
+        data = json.loads(buf.getvalue())
+        self.assertEqual(data["counts"]["error"], 2)
+
+    def test_missing_file_exit_2(self):
+        self.assertEqual(eda_log_scan.main(["/nonexistent/nope.log"]), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()
