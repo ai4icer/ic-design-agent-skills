@@ -1,7 +1,5 @@
 # IC Design Agent Skills
 
-English | [简体中文](README.zh-CN.md)
-
 Three agent skills for IC designers who work with AI coding/research assistants daily. Each skill is a self-contained `SKILL.md` playbook (YAML frontmatter + Markdown) that encodes a working methodology — what to check first, what evidence to demand, and what mistakes to avoid — so an agent behaves like a careful design/verification/research partner instead of a generic chatbot.
 
 ## The skills
@@ -16,7 +14,12 @@ Also included: [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — a zero-d
 
 ```bash
 python3 scripts/eda_log_scan.py <logfile> [max_lines_per_section]
+python3 scripts/eda_log_scan.py <logfile> --json            # for agents/CI
+python3 scripts/eda_log_scan.py <logfile> --fail-on-error   # exit 1 on errors
+python3 -m unittest discover -s tests -v                    # offline tests
 ```
+
+`Critical Warning` lines count as errors only (not also as warnings).
 
 ## Which agents
 
