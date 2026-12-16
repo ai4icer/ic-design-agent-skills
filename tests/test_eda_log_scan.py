@@ -63,6 +63,27 @@ class TestScanLog(unittest.TestCase):
         data = json.loads(buf.getvalue())
         self.assertEqual(data["counts"]["error"], 2)
 
+    def test_worst_slack_values_extracted(self):
+        result = eda_log_scan.scan_lines(SAMPLE.splitlines(True) + [
+            "WNS: 0.042 ns  TNS: 0.000 ns\n",
+            "slack (MET) 0.5\n",
+        ])
+        self.assertEqual(result["slack_min"], {"wns": -0.123, "tns": -1.456})
+
+    def test_no_slack_values_is_none(self):
+        result = eda_log_scan.scan_lines(["INFO: ok\n"])
+        self.assertEqual(result["slack_min"], {"wns": None, "tns": None})
+
+    def test_stdin_and_fail_on_warning(self):
+        import io
+        from unittest import mock
+        with mock.patch.object(sys, "stdin", io.StringIO(SAMPLE)), \
+                redirect_stdout(StringIO()):
+            self.assertEqual(eda_log_scan.main(["-", "--fail-on-warning"]), 1)
+        with mock.patch.object(sys, "stdin", io.StringIO("INFO: ok\n")), \
+                redirect_stdout(StringIO()):
+            self.assertEqual(eda_log_scan.main(["-", "--fail-on-warning"]), 0)
+
     def test_missing_file_exit_2(self):
         self.assertEqual(eda_log_scan.main(["/nonexistent/nope.log"]), 2)
 
