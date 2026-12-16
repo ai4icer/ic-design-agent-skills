@@ -2,9 +2,11 @@
 """Summarize an EDA log: error/warning counts and timing slack lines.
 
 Usage: eda_log_scan.py <logfile> [max_lines_per_section] [--json]
-       [--fail-on-error]
+       [--fail-on-error] [--fail-on-warning]
+       Use "-" as logfile to read the log from stdin (piped EDA output).
 
-Exit codes: 0 ok, 1 errors found with --fail-on-error, 2 usage/file error.
+Exit codes: 0 ok, 1 errors/timing failures found with --fail-on-error
+(or warnings with --fail-on-warning), 2 usage/file error.
 """
 import argparse
 import json
@@ -22,24 +24,45 @@ PATTERNS = {
 }
 
 
-def scan_log(path, limit=20):
-    """Scan a log file; return {lines, counts, hits}. Pure, unit-testable."""
+_SLACK_VALUE = {
+    "wns": re.compile(r"\bWNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?)", re.I),
+    "tns": re.compile(r"\bTNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?)", re.I),
+}
+
+
+def scan_lines(lines, limit=20):
+    """Scan an iterable of log lines; return {lines, counts, hits,
+    slack_min}. slack_min holds the worst (smallest) numeric WNS/TNS
+    value seen, or None when the log reports none — units are whatever
+    the tool printed (usually ns), so compare only within one log."""
     if limit < 0:
         raise ValueError("limit must be >= 0")
     counts: Counter = Counter()
     hits = {name: [] for name in PATTERNS}
+    slack_min = {"wns": None, "tns": None}
     total = 0
-    with Path(path).open(errors="replace") as fh:
-        for lineno, line in enumerate(fh, 1):
-            total = lineno
-            for name, pattern in PATTERNS.items():
-                if pattern.search(line):
-                    counts[name] += 1
-                    if len(hits[name]) < limit:
-                        hits[name].append(f"{lineno}: {line.rstrip()[:200]}")
+    for lineno, line in enumerate(lines, 1):
+        total = lineno
+        for name, pattern in PATTERNS.items():
+            if pattern.search(line):
+                counts[name] += 1
+                if len(hits[name]) < limit:
+                    hits[name].append(f"{lineno}: {line.rstrip()[:200]}")
+        for name, pattern in _SLACK_VALUE.items():
+            m = pattern.search(line)
+            if m:
+                value = float(m.group(1))
+                if slack_min[name] is None or value < slack_min[name]:
+                    slack_min[name] = value
     return {"lines": total,
             "counts": {name: counts[name] for name in PATTERNS},
-            "hits": hits}
+            "hits": hits, "slack_min": slack_min}
+
+
+def scan_log(path, limit=20):
+    """Scan a log file; return scan_lines() result. Pure, unit-testable."""
+    with Path(path).open(errors="replace") as fh:
+        return scan_lines(fh, limit)
 
 
 def main(argv=None) -> int:
@@ -52,27 +75,40 @@ def main(argv=None) -> int:
                     help="machine-readable JSON output for agents/CI")
     ap.add_argument("--fail-on-error", action="store_true",
                     help="exit 1 if any error or timing failure is found")
+    ap.add_argument("--fail-on-warning", action="store_true",
+                    help="exit 1 if any warning is found (implies CI gate)")
     args = ap.parse_args(argv)
     if args.max_lines_per_section < 0:
         ap.error("max_lines_per_section must be >= 0")
-    path = Path(args.logfile)
-    if not path.is_file():
-        print(f"Not a file: {path}", file=sys.stderr)
-        return 2
-    result = scan_log(path, args.max_lines_per_section)
+    if args.logfile == "-":
+        result = scan_lines(sys.stdin, args.max_lines_per_section)
+        label = "<stdin>"
+    else:
+        path = Path(args.logfile)
+        if not path.is_file():
+            print(f"Not a file: {path}", file=sys.stderr)
+            return 2
+        result = scan_log(path, args.max_lines_per_section)
+        label = str(path)
     if args.json:
-        print(json.dumps({"file": str(path), **result},
+        print(json.dumps({"file": label, **result},
                          ensure_ascii=False, indent=2))
     else:
-        print(f"{path}: {result['lines']} lines")
+        print(f"{label}: {result['lines']} lines")
         for name in PATTERNS:
             print(f"{name}: {result['counts'][name]}")
+        worst = {k: v for k, v in result["slack_min"].items() if v is not None}
+        if worst:
+            print("worst slack: " + ", ".join(
+                f"{k.upper()} {v:g}" for k, v in worst.items()))
         for name in ("error", "timing_fail", "slack", "warning"):
             if result["hits"][name]:
                 print(f"\n-- {name} (first {len(result['hits'][name])}) --")
                 print("\n".join(result["hits"][name]))
     if args.fail_on_error and (result["counts"]["error"]
                                or result["counts"]["timing_fail"]):
+        return 1
+    if args.fail_on_warning and result["counts"]["warning"]:
         return 1
     return 0
 
