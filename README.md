@@ -16,10 +16,13 @@ Also included: [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — a zero-d
 python3 scripts/eda_log_scan.py <logfile> [max_lines_per_section]
 python3 scripts/eda_log_scan.py <logfile> --json            # for agents/CI
 python3 scripts/eda_log_scan.py <logfile> --fail-on-error   # exit 1 on errors
+python3 scripts/eda_log_scan.py - --fail-on-warning         # stdin, exit 1 on warnings
 python3 -m unittest discover -s tests -v                    # offline tests
 ```
 
 `Critical Warning` lines count as errors only (not also as warnings).
+The summary also reports the worst (smallest) numeric WNS/TNS value in
+the log (`slack_min` in `--json` output; `null` when none is reported).
 
 ## Which agents
 
