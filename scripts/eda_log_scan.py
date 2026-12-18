@@ -24,9 +24,25 @@ PATTERNS = {
 }
 
 
+# Value may use scientific notation (e.g. -1.2e-3); every occurrence on a
+# line counts, not just the first, so a later worse value is not missed.
 _SLACK_VALUE = {
-    "wns": re.compile(r"\bWNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?)", re.I),
-    "tns": re.compile(r"\bTNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?)", re.I),
+    "wns": re.compile(
+        r"\bWNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)", re.I),
+    "tns": re.compile(
+        r"\bTNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)", re.I),
+}
+
+# Summary lines such as "Total errors: 0" or "no warnings found" report
+# the absence of a problem; counting them would trip --fail-on-error CI
+# gates on clean runs.
+_ZERO_SUMMARY = {
+    "error": re.compile(
+        r"\b(?:no|0|zero)\s+(?:errors?|fatal)\b"
+        r"|\berrors?\s*[:=]\s*0\b", re.I),
+    "warning": re.compile(
+        r"\b(?:no|0|zero)\s+warnings?\b"
+        r"|\bwarnings?\s*[:=]\s*0\b", re.I),
 }
 
 
@@ -45,12 +61,14 @@ def scan_lines(lines, limit=20):
         total = lineno
         for name, pattern in PATTERNS.items():
             if pattern.search(line):
+                zero = _ZERO_SUMMARY.get(name)
+                if zero is not None and zero.search(line):
+                    continue
                 counts[name] += 1
                 if len(hits[name]) < limit:
                     hits[name].append(f"{lineno}: {line.rstrip()[:200]}")
         for name, pattern in _SLACK_VALUE.items():
-            m = pattern.search(line)
-            if m:
+            for m in pattern.finditer(line):
                 value = float(m.group(1))
                 if slack_min[name] is None or value < slack_min[name]:
                     slack_min[name] = value
