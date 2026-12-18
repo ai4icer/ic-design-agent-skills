@@ -20,9 +20,12 @@ python3 scripts/eda_log_scan.py - --fail-on-warning         # stdin, exit 1 on w
 python3 -m unittest discover -s tests -v                    # offline tests
 ```
 
-`Critical Warning` lines count as errors only (not also as warnings).
-The summary also reports the worst (smallest) numeric WNS/TNS value in
-the log (`slack_min` in `--json` output; `null` when none is reported).
+`Critical Warning` lines count as errors only (not also as warnings),
+and zero-count summary lines (`Error: 0`, `0 error found`) do not
+count, so `--fail-on-error` stays green on clean runs. The summary
+also reports the worst (smallest) numeric WNS/TNS value in the log
+(`slack_min` in `--json` output; `null` when none is reported) —
+scientific notation and repeated values on one line are handled.
 
 ## Which agents
 
