@@ -70,6 +70,25 @@ class TestScanLog(unittest.TestCase):
         ])
         self.assertEqual(result["slack_min"], {"wns": -0.123, "tns": -1.456})
 
+    def test_slack_scientific_notation_and_same_line_repeats(self):
+        result = eda_log_scan.scan_lines([
+            "WNS: 0.042 ns  WNS: -1.2e-3 ns\n",
+            "TNS=-2.5E-1 ns\n",
+        ])
+        self.assertEqual(result["slack_min"],
+                         {"wns": -0.0012, "tns": -0.25})
+
+    def test_zero_summary_lines_do_not_trip_gates(self):
+        result = eda_log_scan.scan_lines([
+            "Error: 0\n",
+            "0 error found in design\n",
+            "Warning: 0\n",
+            "ERROR: real failure\n",
+            "WARNING: real warning\n",
+        ])
+        self.assertEqual(result["counts"]["error"], 1)
+        self.assertEqual(result["counts"]["warning"], 1)
+
     def test_no_slack_values_is_none(self):
         result = eda_log_scan.scan_lines(["INFO: ok\n"])
         self.assertEqual(result["slack_min"], {"wns": None, "tns": None})
