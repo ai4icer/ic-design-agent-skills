@@ -107,5 +107,22 @@ class TestScanLog(unittest.TestCase):
         self.assertEqual(eda_log_scan.main(["/nonexistent/nope.log"]), 2)
 
 
+    def test_negative_slack_trips_fail_on_error(self):
+        import io
+        from unittest import mock
+        with mock.patch.object(sys, "stdin",
+                               io.StringIO("WNS -0.12 ns  TNS -1.5 ns\n")), \
+                redirect_stdout(StringIO()):
+            self.assertEqual(eda_log_scan.main(["-", "--fail-on-error"]), 1)
+        with mock.patch.object(sys, "stdin",
+                               io.StringIO("WNS 0.12 ns  TNS 0 ns\n")), \
+                redirect_stdout(StringIO()):
+            self.assertEqual(eda_log_scan.main(["-", "--fail-on-error"]), 0)
+
+    def test_slack_label_does_not_grab_unrelated_number(self):
+        result = eda_log_scan.scan_lines(["WNS met, clock period 10 ns\n"])
+        self.assertEqual(result["slack_min"], {"wns": None, "tns": None})
+
+
 if __name__ == "__main__":
     unittest.main()
