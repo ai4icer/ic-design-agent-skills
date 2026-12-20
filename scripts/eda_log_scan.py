@@ -26,11 +26,15 @@ PATTERNS = {
 
 # Value may use scientific notation (e.g. -1.2e-3); every occurrence on a
 # line counts, not just the first, so a later worse value is not missed.
+# The gap between label and value is bounded and may not cross a clause
+# separator, so "WNS met, clock period 10" does not report WNS = 10.
 _SLACK_VALUE = {
     "wns": re.compile(
-        r"\bWNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)", re.I),
+        r"\bWNS\b[^0-9+\-,;]{0,24}([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)",
+        re.I),
     "tns": re.compile(
-        r"\bTNS\b[^0-9+\-]*([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)", re.I),
+        r"\bTNS\b[^0-9+\-,;]{0,24}([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)",
+        re.I),
 }
 
 # Summary lines such as "Total errors: 0" or "no warnings found" report
@@ -123,8 +127,13 @@ def main(argv=None) -> int:
             if result["hits"][name]:
                 print(f"\n-- {name} (first {len(result['hits'][name])}) --")
                 print("\n".join(result["hits"][name]))
+    # A negative WNS/TNS is a timing failure even when the log never
+    # spells out "negative slack" / "timing violation".
+    negative_slack = any(v is not None and v < 0
+                         for v in result["slack_min"].values())
     if args.fail_on_error and (result["counts"]["error"]
-                               or result["counts"]["timing_fail"]):
+                               or result["counts"]["timing_fail"]
+                               or negative_slack):
         return 1
     if args.fail_on_warning and result["counts"]["warning"]:
         return 1
