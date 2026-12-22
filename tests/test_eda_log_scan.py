@@ -123,6 +123,18 @@ class TestScanLog(unittest.TestCase):
         result = eda_log_scan.scan_lines(["WNS met, clock period 10 ns\n"])
         self.assertEqual(result["slack_min"], {"wns": None, "tns": None})
 
+    def test_colored_ansi_log_still_detected(self):
+        result = eda_log_scan.scan_lines([
+            "\x1b[31mError\x1b[0m: setup violation\n",
+            "\x1b[33mWarn\x1b[0ming: clock skew\n",
+            "WNS \x1b[31m-0.05\x1b[0m ns\n",
+            "\x1b[32mno errors found\x1b[0m\n",
+        ])
+        self.assertEqual(result["counts"]["error"], 1)
+        self.assertEqual(result["counts"]["warning"], 1)
+        self.assertEqual(result["slack_min"]["wns"], -0.05)
+        self.assertNotIn("\x1b", result["hits"]["error"][0])
+
 
 if __name__ == "__main__":
     unittest.main()

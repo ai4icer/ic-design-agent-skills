@@ -15,6 +15,12 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+# Colored EDA logs wrap keywords in ANSI escapes (e.g. "\x1b[31mError\x1b[0m"
+# or worse, escapes inside the word), which defeats \b matching. Strip
+# escapes before matching so colored logs scan like plain ones.
+_ANSI_RE = re.compile(
+    r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]")
+
 PATTERNS = {
     "error": re.compile(r"\b(error|fatal|critical warning)\b", re.I),
     # Negative lookbehind: "critical warning" is an error, not also a warning.
@@ -61,8 +67,9 @@ def scan_lines(lines, limit=20):
     hits = {name: [] for name in PATTERNS}
     slack_min = {"wns": None, "tns": None}
     total = 0
-    for lineno, line in enumerate(lines, 1):
+    for lineno, raw_line in enumerate(lines, 1):
         total = lineno
+        line = _ANSI_RE.sub("", raw_line)
         for name, pattern in PATTERNS.items():
             if pattern.search(line):
                 zero = _ZERO_SUMMARY.get(name)
