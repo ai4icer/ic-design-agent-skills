@@ -22,9 +22,9 @@ _ANSI_RE = re.compile(
     r"\x1b\[[0-9;?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]")
 
 PATTERNS = {
-    "error": re.compile(r"\b(error|fatal|critical warning)\b", re.I),
+    "error": re.compile(r"\b(errors?|fatals?|critical warnings?)\b", re.I),
     # Negative lookbehind: "critical warning" is an error, not also a warning.
-    "warning": re.compile(r"(?<!critical )\bwarning\b", re.I),
+    "warning": re.compile(r"(?<!critical )\bwarnings?\b", re.I),
     "slack": re.compile(r"\b(WNS|TNS|slack)\b", re.I),
     "timing_fail": re.compile(r"(timing.*(fail|violat)|negative slack)", re.I),
 }
@@ -36,10 +36,10 @@ PATTERNS = {
 # separator, so "WNS met, clock period 10" does not report WNS = 10.
 _SLACK_VALUE = {
     "wns": re.compile(
-        r"\bWNS\b[^0-9+\-,;]{0,24}([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)",
+        r"\bWNS\b[^0-9+\-,;]{0,24}([+\-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+\-]?\d+)?)",
         re.I),
     "tns": re.compile(
-        r"\bTNS\b[^0-9+\-,;]{0,24}([+\-]?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)",
+        r"\bTNS\b[^0-9+\-,;]{0,24}([+\-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+\-]?\d+)?)",
         re.I),
 }
 
@@ -49,10 +49,10 @@ _SLACK_VALUE = {
 _ZERO_SUMMARY = {
     "error": re.compile(
         r"\b(?:no|0|zero)\s+(?:errors?|fatal)\b"
-        r"|\berrors?\s*[:=]\s*0\b", re.I),
+        r"|\berrors?\s*(?:count\s*)?[:=]\s*0\b", re.I),
     "warning": re.compile(
         r"\b(?:no|0|zero)\s+warnings?\b"
-        r"|\bwarnings?\s*[:=]\s*0\b", re.I),
+        r"|\bwarnings?\s*(?:count\s*)?[:=]\s*0\b", re.I),
 }
 
 
