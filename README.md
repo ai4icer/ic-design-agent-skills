@@ -25,7 +25,8 @@ and zero-count summary lines (`Error: 0`, `0 error found`) do not
 count, so `--fail-on-error` stays green on clean runs. The summary
 also reports the worst (smallest) numeric WNS/TNS value in the log
 (`slack_min` in `--json` output; `null` when none is reported) —
-scientific notation and repeated values on one line are handled, and
+scientific notation, leading-dot fractions (`WNS -.5`) and repeated
+values on one line are handled, plural `errors`/`warnings` count too, and
 a negative WNS/TNS trips `--fail-on-error` even when the log never
 spells out "negative slack".
 
