@@ -135,6 +135,18 @@ class TestScanLog(unittest.TestCase):
         self.assertEqual(result["slack_min"]["wns"], -0.05)
         self.assertNotIn("\x1b", result["hits"]["error"][0])
 
+    def test_plural_counts_and_fractional_slack(self):
+        result = eda_log_scan.scan_lines([
+            "3 errors found\n",
+            "2 warnings issued\n",
+            "critical warnings: 1\n",
+            "Error count: 0\n",
+            "WNS -.5 ns  TNS -.25 ns\n",
+        ])
+        self.assertEqual(result["counts"]["error"], 2)
+        self.assertEqual(result["counts"]["warning"], 1)
+        self.assertEqual(result["slack_min"], {"wns": -0.5, "tns": -0.25})
+
 
 if __name__ == "__main__":
     unittest.main()
