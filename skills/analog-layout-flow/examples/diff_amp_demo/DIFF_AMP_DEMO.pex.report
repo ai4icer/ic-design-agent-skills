@@ -1,0 +1,8 @@
+# Synthetic Calibre-like PEX capacitance report for demonstration only (100% fictitious)
+# GID    TotalC(F)     TotalCC(F)    RatioCC    Cell            LayoutNet       SourceNet
+   1     1.420e-14     2.100e-15     0.1479     DIFF_AMP_DEMO   INP             INP
+   2     1.435e-14     2.150e-15     0.1498     DIFF_AMP_DEMO   INN             INN
+   3     1.860e-14     3.400e-15     0.1828     DIFF_AMP_DEMO   OUTP            OUTP
+   4     1.875e-14     3.420e-15     0.1824     DIFF_AMP_DEMO   OUTN            OUTN
+   5     4.200e-15     6.500e-16     0.1548     DIFF_AMP_DEMO   N_RES_MID_1     <noref>
+   6     4.180e-15     6.400e-16     0.1531     DIFF_AMP_DEMO   N_RES_MID_2     <noref>

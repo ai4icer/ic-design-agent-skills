@@ -14,6 +14,7 @@ EXPECTED_SKILLS = {
     "hdl-verification",
     "ai-paper-research",
     "analog-ic-research",
+    "analog-layout-flow",
     "virtuoso-ic-design",
     "verilog-ams-veriloga",
     "rf-wakeup-receiver",

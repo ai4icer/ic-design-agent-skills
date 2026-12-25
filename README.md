@@ -2,7 +2,7 @@
 
 English | [简体中文](README.zh-CN.md)
 
-Ten agent skills for IC designers who work with AI coding/research assistants daily — spanning digital RTL/verification, analog/mixed-signal & RF design, Virtuoso/Verilog-A workflows, schematic generation, EDA operations, and research methodology. Each skill is a self-contained `SKILL.md` playbook (YAML frontmatter + Markdown) that encodes what to check first, what evidence to demand, and what mistakes to avoid.
+Eleven agent skills for IC designers who work with AI coding/research assistants daily — spanning digital RTL/verification, analog/mixed-signal & RF design, analog layout signoff, Virtuoso/Verilog-A workflows, schematic generation, EDA operations, and research methodology. Each skill is a self-contained `SKILL.md` playbook (YAML frontmatter + Markdown) that encodes what to check first, what evidence to demand, and what mistakes to avoid.
 
 ## Skills
 
@@ -18,6 +18,7 @@ Ten agent skills for IC designers who work with AI coding/research assistants da
 | Skill | What it does | Use it when |
 |---|---|---|
 | [`skills/analog-ic-research`](skills/analog-ic-research/SKILL.md) | Spec tables, gm/ID sizing, noise & mismatch, loop stability, PVT corners, layout constraints, post-layout checks | Designing or reviewing op-amps, OTAs, LDOs, bandgaps, PLLs, or ADC/DAC blocks |
+| [`skills/analog-layout-flow`](skills/analog-layout-flow/SKILL.md) | Foundry-agnostic 10-stage gated analog/mixed-signal layout flow: `m`-splitting with linked dummies, common-centroid placement, 45° cross-routing & `C_cc` control, coplanar shielding, continuous guard rings, latch-up/EM/via audits, Calibre DRC/LVS/ERC/PEX signoff, paired pre/post-sim & review validator | Planning, executing, auditing, or closing signoff reviews on analog/mixed-signal IC layouts |
 | [`skills/virtuoso-ic-design`](skills/virtuoso-ic-design/SKILL.md) | Cadence Virtuoso SKILL safety rules, schematic/symbol/layout automation, Spectre/ADE Maestro, DRC/LVS/GDS, `virtuoso-bridge` | Scripting or automating Virtuoso flows and debugging CIW/Spectre issues |
 | [`skills/verilog-ams-veriloga`](skills/verilog-ams-veriloga/SKILL.md) | Verilog-A / Verilog-AMS disciplines, analog blocks, contributions, noise, convergence aids, Spectre/AMS setup | Authoring or debugging `.va`/`.vams` behavioral models and connectrules |
 | [`skills/rf-wakeup-receiver`](skills/rf-wakeup-receiver/SKILL.md) | Analytical equations and Spectre verification patterns for nW-class passive 1-D/2-D SFED RF wake-up receivers | Designing or reproducing ultra-low-power OOK wake-up receivers (*IEEE JSSC* 2026) |
@@ -40,6 +41,7 @@ Ten agent skills for IC designers who work with AI coding/research assistants da
 
 - [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — zero-dependency EDA log summary (errors/warnings, `Critical Warning`, worst WNS/TNS `slack_min`, CI exit codes).
 - [`skills/circuit-schematic/scripts/schematic.py`](skills/circuit-schematic/scripts/schematic.py) — deterministic schematic layout, ERC/geometry checks, SVG/PNG rendering, Analog Canvas style metrics, and parameterized Virtuoso SKILL export (`--map` accepts custom PDK `pin_offsets` and `orient` locally without hardcoding foundry data).
+- [`skills/analog-layout-flow/scripts/verify_review_manifest.py`](skills/analog-layout-flow/scripts/verify_review_manifest.py) — zero-dependency signoff review validator verifying 100% Calibre PEX GID coverage (including `<noref>`), recursive `.pex`/`.pxi` SHA-256 alignment, zero-null post-sim summaries, and forbidden overconfident wording checks (with a synthetic demo in `skills/analog-layout-flow/examples/diff_amp_demo/`).
 - [`scripts/privacy_audit.py`](scripts/privacy_audit.py) — zero-dependency privacy and secret scanner enforcing clean public commits (blocks foundry PDK names, local paths, private IPs, secrets, and personal identifiers).
 
 ```bash

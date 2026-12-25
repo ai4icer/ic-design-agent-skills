@@ -1,0 +1,123 @@
+{
+  "cell_name": "DIFF_AMP_DEMO",
+  "revision": "rev1_demo",
+  "note": "Fictitious demonstration manifest illustrating the analog-layout-flow Stage 9 review schema.",
+  "pex_report_all_gids": [
+    {
+      "gid": 1,
+      "totalC_F": 1.42e-14,
+      "totalCC_F": 2.1e-15,
+      "ratioCC": 0.1479,
+      "cell": "DIFF_AMP_DEMO",
+      "layout_net": "INP",
+      "source_net": "INP",
+      "is_noref": false
+    },
+    {
+      "gid": 2,
+      "totalC_F": 1.435e-14,
+      "totalCC_F": 2.15e-15,
+      "ratioCC": 0.1498,
+      "cell": "DIFF_AMP_DEMO",
+      "layout_net": "INN",
+      "source_net": "INN",
+      "is_noref": false
+    },
+    {
+      "gid": 3,
+      "totalC_F": 1.86e-14,
+      "totalCC_F": 3.4e-15,
+      "ratioCC": 0.1828,
+      "cell": "DIFF_AMP_DEMO",
+      "layout_net": "OUTP",
+      "source_net": "OUTP",
+      "is_noref": false
+    },
+    {
+      "gid": 4,
+      "totalC_F": 1.875e-14,
+      "totalCC_F": 3.42e-15,
+      "ratioCC": 0.1824,
+      "cell": "DIFF_AMP_DEMO",
+      "layout_net": "OUTN",
+      "source_net": "OUTN",
+      "is_noref": false
+    },
+    {
+      "gid": 5,
+      "totalC_F": 4.2e-15,
+      "totalCC_F": 6.5e-16,
+      "ratioCC": 0.1548,
+      "cell": "DIFF_AMP_DEMO",
+      "layout_net": "N_RES_MID_1",
+      "source_net": "<noref>",
+      "is_noref": true
+    },
+    {
+      "gid": 6,
+      "totalC_F": 4.18e-15,
+      "totalCC_F": 6.4e-16,
+      "ratioCC": 0.1531,
+      "cell": "DIFF_AMP_DEMO",
+      "layout_net": "N_RES_MID_2",
+      "source_net": "<noref>",
+      "is_noref": true
+    }
+  ],
+  "pex_measured_nets": {
+    "INP": { "totalC_fF": 14.2, "totalCC_fF": 2.1 },
+    "INN": { "totalC_fF": 14.35, "totalCC_fF": 2.15 },
+    "OUTP": { "totalC_fF": 18.6, "totalCC_fF": 3.4 },
+    "OUTN": { "totalC_fF": 18.75, "totalCC_fF": 3.42 }
+  },
+  "artifact_hashes_sha256": {
+    "gds": {
+      "file": "DIFF_AMP_DEMO.gds",
+      "sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "cdl": {
+      "file": "DIFF_AMP_DEMO.cdl",
+      "sha256": "2222222222222222222222222222222222222222222222222222222222222222"
+    },
+    "pex_netlist": {
+      "file": "DIFF_AMP_DEMO.pex.netlist",
+      "sha256": "3333333333333333333333333333333333333333333333333333333333333333"
+    },
+    "pex_netlist_pex": {
+      "file": "DIFF_AMP_DEMO.pex.netlist.pex",
+      "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+    },
+    "pex_netlist_pxi": {
+      "file": "DIFF_AMP_DEMO.pex.netlist.DIFF_AMP_DEMO.pxi",
+      "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+    }
+  },
+  "postsim_verification": {
+    "total_cases_run": 3,
+    "all_zero_errors": true,
+    "results": {
+      "tt_27C_dc_gain_dB": { "pre": 42.1, "post": 41.8 },
+      "tt_27C_ugbw_MHz": { "pre": 185.0, "post": 168.5 },
+      "tt_27C_phase_margin_deg": { "pre": 64.2, "post": 61.9 }
+    }
+  },
+  "action_closure_matrix": [
+    {
+      "id": "R01",
+      "summary": "Clarify substrate tie boundary (shared P-Sub without DNW) and remove unconditional isolation wording.",
+      "status": "CLOSED"
+    },
+    {
+      "id": "R02",
+      "summary": "Verify recursive .pex and .pxi dependency SHA-256 bindings alongside main PEX netlist.",
+      "status": "CLOSED"
+    }
+  ],
+  "freeze_decision": {
+    "status": "PENDING_LEAD_SIGNOFF",
+    "options": [
+      "Freeze rev1_demo as-is (all block-level checks pass; top-level density handed off).",
+      "Run targeted rev2 spacing widening on OUTP/OUTN if higher UGBW margin is required."
+    ]
+  }
+}
