@@ -1,0 +1,17 @@
+{
+  "design": "cs_amp",
+  "title": "共源放大级（电阻负载 + 负载电容）",
+  "ports": [
+    {"name": "vin", "direction": "input"},
+    {"name": "vout", "direction": "output"}
+  ],
+  "supplies": {"vdd": ["vdd"], "gnd": ["vss"]},
+  "instances": [
+    {"ref": "M1", "master": "nmos", "value": "W/L=20u/0.18u",
+     "pins": {"g": "vin", "d": "vout", "s": "vss"}},
+    {"ref": "R1", "master": "resistor", "value": "20k", "orient": "V",
+     "pins": {"1": "vdd", "2": "vout"}},
+    {"ref": "C1", "master": "capacitor", "value": "1p", "orient": "V",
+     "pins": {"1": "vout", "2": "vss"}}
+  ]
+}

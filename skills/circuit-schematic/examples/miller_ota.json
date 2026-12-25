@@ -1,0 +1,37 @@
+{
+  "design": "miller_ota",
+  "title": "两级 Miller 补偿 OTA（5T 输入级 + 共源第二级）",
+  "ports": [
+    {"name": "inp", "direction": "input", "layout": {"col": -1}},
+    {"name": "inn", "direction": "input", "layout": {"col": -1}},
+    {"name": "vbias", "direction": "input", "layout": {"col": -1}},
+    {"name": "vbiasp", "direction": "input", "layout": {"col": 2}},
+    {"name": "out", "direction": "output", "layout": {"col": 3}}
+  ],
+  "supplies": {"vdd": ["vdd"], "gnd": ["vss"]},
+  "instances": [
+    {"ref": "M1", "master": "nmos", "value": "20u/0.5u", "layout": {"col": 0, "row": 0},
+     "pins": {"g": "inp", "d": "d1", "s": "tail"}},
+    {"ref": "M2", "master": "nmos", "value": "20u/0.5u", "layout": {"col": 0, "row": 1},
+     "pins": {"g": "inn", "d": "d2", "s": "tail"}},
+    {"ref": "M5", "master": "nmos", "value": "40u/1u", "layout": {"col": 0, "row": 2},
+     "pins": {"g": "vbias", "d": "tail", "s": "vss"}},
+
+    {"ref": "M3", "master": "pmos", "value": "10u/0.5u", "layout": {"col": 1, "row": 0},
+     "pins": {"g": "d1", "d": "d1", "s": "vdd"}},
+    {"ref": "M4", "master": "pmos", "value": "10u/0.5u", "layout": {"col": 1, "row": 1},
+     "pins": {"g": "d1", "d": "d2", "s": "vdd"}},
+
+    {"ref": "M7", "master": "pmos", "value": "40u/1u", "layout": {"col": 2, "row": 0},
+     "pins": {"g": "vbiasp", "d": "out", "s": "vdd"}},
+    {"ref": "M6", "master": "nmos", "value": "100u/0.5u", "layout": {"col": 2, "row": 1},
+     "pins": {"g": "d2", "d": "out", "s": "vss"}},
+
+    {"ref": "Cc", "master": "capacitor", "value": "1.2p", "orient": "H",
+     "layout": {"col": 2, "row": 2},
+     "pins": {"1": "d2", "2": "out"}},
+    {"ref": "CL", "master": "capacitor", "value": "2p", "orient": "V",
+     "layout": {"col": 2, "row": 3},
+     "pins": {"1": "out", "2": "vss"}}
+  ]
+}

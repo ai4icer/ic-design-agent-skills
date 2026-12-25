@@ -1,50 +1,67 @@
 # IC Design Agent Skills
 
-Three agent skills for IC designers who work with AI coding/research assistants daily. Each skill is a self-contained `SKILL.md` playbook (YAML frontmatter + Markdown) that encodes a working methodology — what to check first, what evidence to demand, and what mistakes to avoid — so an agent behaves like a careful design/verification/research partner instead of a generic chatbot.
+English | [简体中文](README.zh-CN.md)
 
-## The skills
+Ten agent skills for IC designers who work with AI coding/research assistants daily — spanning digital RTL/verification, analog/mixed-signal & RF design, Virtuoso/Verilog-A workflows, schematic generation, EDA operations, and research methodology. Each skill is a self-contained `SKILL.md` playbook (YAML frontmatter + Markdown) that encodes what to check first, what evidence to demand, and what mistakes to avoid.
+
+## Skills
+
+### 1. Digital IC & Verification
 
 | Skill | What it does | Use it when |
 |---|---|---|
 | [`skills/ic-design-research`](skills/ic-design-research/SKILL.md) | RTL review checklist, synthesis & timing analysis (WNS/TNS, constraints, critical paths), EDA log triage, PPA trade-off discipline | Reviewing Verilog/SystemVerilog, debugging synthesis/timing reports, comparing design options |
 | [`skills/hdl-verification`](skills/hdl-verification/SKILL.md) | Verification planning, self-checking testbenches, SVA assertions, coverage, formal verification, waveform failure localization | Writing/debugging testbenches, planning coverage, chasing simulation failures |
-| [`skills/ai-paper-research`](skills/ai-paper-research/SKILL.md) | Literature search & screening, close reading, cross-paper comparison matrices, reproduction planning (arXiv / IEEE / ISSCC / DAC / JSSC) | Surveying a topic, comparing published results fairly, planning a reproduction |
 
-Also included: [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — a zero-dependency Python helper that summarizes an EDA log (error/warning counts, timing-slack and violation lines with line numbers) before you read the raw log.
+### 2. Analog, Mixed-Signal & RF IC
+
+| Skill | What it does | Use it when |
+|---|---|---|
+| [`skills/analog-ic-research`](skills/analog-ic-research/SKILL.md) | Spec tables, gm/ID sizing, noise & mismatch, loop stability, PVT corners, layout constraints, post-layout checks | Designing or reviewing op-amps, OTAs, LDOs, bandgaps, PLLs, or ADC/DAC blocks |
+| [`skills/virtuoso-ic-design`](skills/virtuoso-ic-design/SKILL.md) | Cadence Virtuoso SKILL safety rules, schematic/symbol/layout automation, Spectre/ADE Maestro, DRC/LVS/GDS, `virtuoso-bridge` | Scripting or automating Virtuoso flows and debugging CIW/Spectre issues |
+| [`skills/verilog-ams-veriloga`](skills/verilog-ams-veriloga/SKILL.md) | Verilog-A / Verilog-AMS disciplines, analog blocks, contributions, noise, convergence aids, Spectre/AMS setup | Authoring or debugging `.va`/`.vams` behavioral models and connectrules |
+| [`skills/rf-wakeup-receiver`](skills/rf-wakeup-receiver/SKILL.md) | Analytical equations and Spectre verification patterns for nW-class passive 1-D/2-D SFED RF wake-up receivers | Designing or reproducing ultra-low-power OOK wake-up receivers (*IEEE JSSC* 2026) |
+
+### 3. EDA Schematics & Operations
+
+| Skill | What it does | Use it when |
+|---|---|---|
+| [`skills/circuit-schematic`](skills/circuit-schematic/SKILL.md) | Analog Canvas MCP workflow + offline `netlist.json` → SVG/PNG layout engine with ERC/geometry gates & generic Virtuoso SKILL export | Drawing verified circuit schematics or exporting Virtuoso schematic scripts |
+| [`skills/cadence-copilot-operations`](skills/cadence-copilot-operations/SKILL.md) | Checklist for verifying SSH tunnels, remote Virtuoso Bridge sessions, CIW endpoints, and Analog Copilot MCP connectivity | Bringing up or troubleshooting remote EDA host connectivity |
+
+### 4. Research & Tool Evaluation
+
+| Skill | What it does | Use it when |
+|---|---|---|
+| [`skills/ai-paper-research`](skills/ai-paper-research/SKILL.md) | Literature search & screening, close reading, cross-paper comparison matrices, reproduction planning (arXiv / IEEE / ISSCC / DAC / JSSC) | Surveying a topic, comparing published results fairly, planning a reproduction |
+| [`skills/ic-ai-tool-evaluation`](skills/ic-ai-tool-evaluation/SKILL.md) | Evidence-based evaluation, pinned installation, verification, and recurring tracking of IC & AI research tools | Assessing GitHub skills, plugins, agent harnesses, or MCP servers |
+
+## Bundled Scripts & Tests
+
+- [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — zero-dependency EDA log summary (errors/warnings, `Critical Warning`, worst WNS/TNS `slack_min`, CI exit codes).
+- [`skills/circuit-schematic/scripts/schematic.py`](skills/circuit-schematic/scripts/schematic.py) — deterministic schematic layout, ERC/geometry checks, SVG/PNG rendering, Analog Canvas style metrics, and parameterized Virtuoso SKILL export (`--map` accepts custom PDK `pin_offsets` and `orient` locally without hardcoding foundry data).
+- [`scripts/privacy_audit.py`](scripts/privacy_audit.py) — zero-dependency privacy and secret scanner enforcing clean public commits (blocks foundry PDK names, local paths, private IPs, secrets, and personal identifiers).
 
 ```bash
-python3 scripts/eda_log_scan.py <logfile> [max_lines_per_section]
-python3 scripts/eda_log_scan.py <logfile> --json            # for agents/CI
-python3 scripts/eda_log_scan.py <logfile> --fail-on-error   # exit 1 on errors
-python3 scripts/eda_log_scan.py - --fail-on-warning         # stdin, exit 1 on warnings
-python3 -m unittest discover -s tests -v                    # offline tests
+python3 scripts/eda_log_scan.py <logfile> --json            # summarize EDA log
+python3 scripts/privacy_audit.py --profile public .         # verify zero leaks
+python3 -m unittest discover -s tests -v                    # offline test suite
 ```
 
-`Critical Warning` lines count as errors only (not also as warnings),
-and zero-count summary lines (`Error: 0`, `0 error found`) do not
-count, so `--fail-on-error` stays green on clean runs. The summary
-also reports the worst (smallest) numeric WNS/TNS value in the log
-(`slack_min` in `--json` output; `null` when none is reported) —
-scientific notation, leading-dot fractions (`WNS -.5`) and repeated
-values on one line are handled, plural `errors`/`warnings` count too, and
-a negative WNS/TNS trips `--fail-on-error` even when the log never
-spells out "negative slack".
+## How to Use
 
-## Which agents
+1. Copy any skill folder under `skills/` into your agent's skills directory (e.g., `~/.agents/skills/`, `~/.claude/skills/`, or `~/.codex/skills/`), preserving the folder name.
+2. Or reference a `SKILL.md` directly from your project instructions (`AGENTS.md`, `CLAUDE.md`, etc.).
+3. Add `scripts/` to your `PATH` if using `eda_log_scan.py` or `privacy_audit.py`.
 
-The skills follow the common `SKILL.md` convention (frontmatter `name` + `description`, Markdown body) used by Claude Code, Codex, and other skill-aware agents. The body text is plain methodology, so it also works pasted into any assistant's system/project instructions.
+Frontmatter uses English for cross-agent discovery; most bodies are written in Chinese (`rf-wakeup-receiver` is in English). All files are sanitized and contain no commercial PDK data, credentials, or machine-specific paths.
 
-## How to use
+## Related & Upstream Projects
 
-1. Copy a skill folder into your agent's skills directory (e.g. `~/.claude/skills/`, `.codex/skills/`, or your framework's equivalent), keeping the folder name.
-2. Or reference the `SKILL.md` from your project instructions (`AGENTS.md`, `CLAUDE.md`, …).
-3. Keep `scripts/eda_log_scan.py` somewhere on your path if you use the ic-design-research skill's log-triage step.
-
-Skill bodies are written in Chinese (the author's working language) with English frontmatter; the checklists translate mechanically if you prefer English.
-
-## 中文简介
-
-面向 IC 设计研究者的三套 AI agent 技能：IC 设计研究（RTL 审查、综合/时序分析、EDA 日志排障、PPA 对比）、HDL 验证（验证计划、自检 testbench、断言/覆盖率/形式验证、波形定位）、AI 与论文研究（检索筛选、精读对比、复现计划）。每套都是一个可直接放入 agent skills 目录的 `SKILL.md`，另附零依赖的 EDA 日志扫描脚本。
+- [`ai4icer/analog-agent-skills`](https://github.com/ai4icer/analog-agent-skills) — companion deterministic Python/MCP checkers for PLL phase-noise, jitter integration, spur masks, and FoM.
+- [`wsunskyr/analog-copilot`](https://github.com/wsunskyr/analog-copilot) — Analog Copilot MCP server and native analog sign-off skill library.
+- [`Arcadia-1`](https://github.com/Arcadia-1) — open-source AMS skills (`virtuoso-bridge-lite`, `gmoverid-skill`, `veriloga-skills`, `analog-circuit-skills`, `ams-skills`, `analog-agents`).
+- [`LouiShark/powerful-matlab-simulink-skill`](https://github.com/LouiShark/powerful-matlab-simulink-skill) — MIT-licensed Simulink IC behavioral modeling skill (linked here rather than duplicated).
 
 ## License
 

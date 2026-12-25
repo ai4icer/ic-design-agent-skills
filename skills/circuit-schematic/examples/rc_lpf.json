@@ -1,0 +1,15 @@
+{
+  "design": "rc_lpf",
+  "title": "一阶 RC 低通",
+  "ports": [
+    {"name": "in", "direction": "input"},
+    {"name": "out", "direction": "output"}
+  ],
+  "supplies": {"gnd": ["gnd"]},
+  "instances": [
+    {"ref": "R1", "master": "resistor", "value": "10k", "orient": "H",
+     "pins": {"1": "in", "2": "out"}},
+    {"ref": "C1", "master": "capacitor", "value": "1n", "orient": "V",
+     "pins": {"1": "out", "2": "gnd"}}
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "design": "bad_floating",
+  "title": "故意做坏的网表（自检闸门用，必须 FAIL）",
+  "ports": [{"name": "in", "direction": "input"}],
+  "supplies": {"gnd": ["gnd"]},
+  "instances": [
+    {"ref": "R1", "master": "resistor", "value": "10k", "orient": "H",
+     "pins": {"1": "in", "2": "n1"}},
+    {"ref": "C1", "master": "capacitor", "value": "1n", "orient": "V",
+     "pins": {"1": "n2", "2": "gnd"}}
+  ]
+}

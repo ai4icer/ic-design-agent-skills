@@ -1,0 +1,496 @@
+{
+ "capacitor": {
+  "bounds": [
+   -8.06,
+   -20.0,
+   16.12,
+   40.0
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "role": "passive",
+    "dir": "north",
+    "at": [
+     0.0,
+     -20.0
+    ]
+   },
+   {
+    "name": "2",
+    "role": "passive",
+    "dir": "south",
+    "at": [
+     0.0,
+     20.0
+    ]
+   }
+  ],
+  "params": {
+   "value": "1p"
+  },
+  "defaultVariant": null
+ },
+ "current-source": {
+  "bounds": [
+   -10.76,
+   -20.0,
+   21.52,
+   40.0
+  ],
+  "pins": [
+   {
+    "name": "+",
+    "role": "positive",
+    "dir": "north",
+    "at": [
+     0.0,
+     -20.0
+    ]
+   },
+   {
+    "name": "-",
+    "role": "negative",
+    "dir": "south",
+    "at": [
+     0.0,
+     20.0
+    ]
+   }
+  ],
+  "params": {
+   "dc": "1m",
+   "waveform": "dc",
+   "low": "0",
+   "high": "1m",
+   "delay": "0",
+   "rise": "1ps",
+   "fall": "1ps",
+   "width": "5ns",
+   "period": "10ns",
+   "offset": "0",
+   "amplitude": "1m",
+   "frequency": "1k",
+   "damping": "0",
+   "phase": "0"
+  },
+  "defaultVariant": null
+ },
+ "diode": {
+  "bounds": [
+   -20.0,
+   -7.34,
+   40.0,
+   14.68
+  ],
+  "pins": [
+   {
+    "name": "A",
+    "role": "anode",
+    "dir": "west",
+    "at": [
+     -20.0,
+     0.0
+    ]
+   },
+   {
+    "name": "K",
+    "role": "cathode",
+    "dir": "east",
+    "at": [
+     20.0,
+     0.0
+    ]
+   }
+  ],
+  "params": {},
+  "defaultVariant": null
+ },
+ "ground": {
+  "bounds": [
+   -6.4,
+   -10.0,
+   12.8,
+   21.05
+  ],
+  "pins": [
+   {
+    "name": "0",
+    "role": "ground",
+    "dir": "north",
+    "at": [
+     0.0,
+     -10.0
+    ]
+   }
+  ],
+  "params": {},
+  "defaultVariant": null
+ },
+ "named-ground": {
+  "bounds": [
+   -6.4,
+   -10.0,
+   12.8,
+   21.05
+  ],
+  "pins": [
+   {
+    "name": "P",
+    "role": "power",
+    "dir": "north",
+    "at": [
+     0.0,
+     -10.0
+    ]
+   }
+  ],
+  "params": {},
+  "defaultVariant": null
+ },
+ "inductor": {
+  "bounds": [
+   -15.0,
+   -32.0,
+   30.0,
+   64.0
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "role": "passive",
+    "dir": "north",
+    "at": [
+     0.0,
+     -30.0
+    ]
+   },
+   {
+    "name": "2",
+    "role": "passive",
+    "dir": "south",
+    "at": [
+     0.0,
+     30.0
+    ]
+   }
+  ],
+  "params": {
+   "value": "1n"
+  },
+  "defaultVariant": null
+ },
+ "nmos": {
+  "bounds": [
+   -20.0,
+   -20.0,
+   30.59,
+   40.0
+  ],
+  "pins": [
+   {
+    "name": "D",
+    "role": "drain",
+    "dir": "north",
+    "at": [
+     10.0,
+     -20.0
+    ]
+   },
+   {
+    "name": "G",
+    "role": "gate",
+    "dir": "west",
+    "at": [
+     -20.0,
+     0.0
+    ]
+   },
+   {
+    "name": "S",
+    "role": "source",
+    "dir": "south",
+    "at": [
+     10.0,
+     20.0
+    ]
+   },
+   {
+    "name": "B",
+    "role": "bulk",
+    "dir": "east",
+    "at": [
+     20.0,
+     0.0
+    ]
+   }
+  ],
+  "params": {
+   "w": "1u",
+   "l": "150n",
+   "nf": "1",
+   "m": "1"
+  },
+  "defaultVariant": "textbook-3terminal"
+ },
+ "npn": {
+  "bounds": [
+   -30.0,
+   -20.0,
+   30.0,
+   40.0
+  ],
+  "pins": [
+   {
+    "name": "C",
+    "role": "collector",
+    "dir": "north",
+    "at": [
+     0.0,
+     -20.0
+    ]
+   },
+   {
+    "name": "B",
+    "role": "base",
+    "dir": "west",
+    "at": [
+     -30.0,
+     0.0
+    ]
+   },
+   {
+    "name": "E",
+    "role": "emitter",
+    "dir": "south",
+    "at": [
+     0.0,
+     20.0
+    ]
+   }
+  ],
+  "params": {
+   "m": "1"
+  },
+  "defaultVariant": null
+ },
+ "opamp": {
+  "bounds": [
+   -40.0,
+   -30.0,
+   70.0,
+   60.0
+  ],
+  "pins": [
+   {
+    "name": "IN+",
+    "role": "non-inverting-input",
+    "dir": "west",
+    "at": [
+     -40.0,
+     10.0
+    ]
+   },
+   {
+    "name": "IN-",
+    "role": "inverting-input",
+    "dir": "west",
+    "at": [
+     -40.0,
+     -10.0
+    ]
+   },
+   {
+    "name": "OUT",
+    "role": "output",
+    "dir": "east",
+    "at": [
+     30.0,
+     0.0
+    ]
+   },
+   {
+    "name": "VDD",
+    "role": "positive-supply",
+    "dir": "north",
+    "at": [
+     0.0,
+     -30.0
+    ]
+   },
+   {
+    "name": "VSS",
+    "role": "negative-supply",
+    "dir": "south",
+    "at": [
+     0.0,
+     30.0
+    ]
+   }
+  ],
+  "params": {
+   "gain": "1e6",
+   "vhigh": "VDD",
+   "vlow": "VSS"
+  },
+  "defaultVariant": "signal-pins"
+ },
+ "pmos": {
+  "bounds": [
+   -20.0,
+   -20.0,
+   30.0,
+   40.0
+  ],
+  "pins": [
+   {
+    "name": "D",
+    "role": "drain",
+    "dir": "south",
+    "at": [
+     10.0,
+     20.0
+    ]
+   },
+   {
+    "name": "G",
+    "role": "gate",
+    "dir": "west",
+    "at": [
+     -20.0,
+     0.0
+    ]
+   },
+   {
+    "name": "S",
+    "role": "source",
+    "dir": "north",
+    "at": [
+     10.0,
+     -20.0
+    ]
+   },
+   {
+    "name": "B",
+    "role": "bulk",
+    "dir": "east",
+    "at": [
+     20.0,
+     0.0
+    ]
+   }
+  ],
+  "params": {
+   "w": "1u",
+   "l": "150n",
+   "nf": "1",
+   "m": "1"
+  },
+  "defaultVariant": "textbook-3terminal"
+ },
+ "port": {
+  "bounds": [
+   -9.57,
+   -2.48,
+   9.57,
+   4.96
+  ],
+  "pins": [
+   {
+    "name": "P",
+    "role": "port",
+    "dir": "east",
+    "at": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "params": {},
+  "defaultVariant": null
+ },
+ "port-filled": {
+  "bounds": [
+   -9.57,
+   -2.48,
+   9.57,
+   4.96
+  ],
+  "pins": [
+   {
+    "name": "P",
+    "role": "port",
+    "dir": "east",
+    "at": [
+     0.0,
+     0.0
+    ]
+   }
+  ],
+  "params": {},
+  "defaultVariant": null
+ },
+ "resistor": {
+  "bounds": [
+   -4.99,
+   -20.0,
+   10.37,
+   40.0
+  ],
+  "pins": [
+   {
+    "name": "1",
+    "role": "passive",
+    "dir": "north",
+    "at": [
+     0.0,
+     -20.0
+    ]
+   },
+   {
+    "name": "2",
+    "role": "passive",
+    "dir": "south",
+    "at": [
+     0.0,
+     20.0
+    ]
+   }
+  ],
+  "params": {
+   "value": "1k"
+  },
+  "defaultVariant": null
+ },
+ "vdd-port": {
+  "bounds": [
+   -10.0,
+   -0.88,
+   20.0,
+   20.88
+  ],
+  "pins": [
+   {
+    "name": "P",
+    "role": "power",
+    "dir": "south",
+    "at": [
+     0.0,
+     20.0
+    ]
+   }
+  ],
+  "params": {},
+  "defaultVariant": null
+ },
+ "voltage-source": {
+  "bounds": null,
+  "pins": [],
+  "params": {
+   "dc": "1",
+   "waveform": "dc"
+  },
+  "defaultVariant": null
+ },
+ "_note": "解析自 cascode-ai/analog-canvas 的 packages/agent-adapter/src/agent-authoring-catalog.generated.ts（format=icm-razavi-authoring-catalog-v1, schemaVersion=2）。抓取被截断，仅 15 个符号可用；voltage-source/current-source 条目不完整，勿用。坐标为局部坐标、y 向下、整数栅格。"
+}
