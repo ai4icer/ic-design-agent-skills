@@ -42,7 +42,7 @@
 - [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — 零依赖 EDA 日志摘要脚本（错误/警告计数、`Critical Warning` 归类、最差 WNS/TNS `slack_min`、CI 退出码）。
 - [`skills/circuit-schematic/scripts/schematic.py`](skills/circuit-schematic/scripts/schematic.py) — 原理图确定性布局、ERC/几何闸门、SVG/PNG 渲染、紧凑度度量与参数化 Virtuoso SKILL 导出（支持通过 `--map` JSON 在本地传入自定义 PDK `pin_offsets` 与 `orient`，仓库内不硬编码商业工艺库数据）。
 - [`skills/analog-layout-flow/scripts/verify_review_manifest.py`](skills/analog-layout-flow/scripts/verify_review_manifest.py) — 零依赖版图复审交付校验脚本，自动核验 Calibre PEX 全量 GID（含 `<noref>`）100% 覆盖、`.pex`/`.pxi` 递归依赖 SHA-256 对齐、后仿结果零 `null` 以及报告零禁用过满表述（内置虚构演示包 `skills/analog-layout-flow/examples/diff_amp_demo/`）。
-- [`scripts/privacy_audit.py`](scripts/privacy_audit.py) — 零依赖脱敏与密钥扫描器，拦截商业 PDK 名、本机路径、私网 IP、凭据及个人信息。
+- [`scripts/privacy_audit.py`](scripts/privacy_audit.py) — 零依赖脱敏与密钥扫描器，拦截商业 PDK 名、本机路径、私网 IP 与凭据；个人标识放本地未提交的 `--extra-patterns` 文件（须在被扫目录外），绝不进仓库。
 
 ```bash
 python3 scripts/eda_log_scan.py <logfile> --json            # EDA 日志摘要

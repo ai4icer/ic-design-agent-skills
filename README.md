@@ -42,7 +42,7 @@ Eleven agent skills for IC designers who work with AI coding/research assistants
 - [`scripts/eda_log_scan.py`](scripts/eda_log_scan.py) — zero-dependency EDA log summary (errors/warnings, `Critical Warning`, worst WNS/TNS `slack_min`, CI exit codes).
 - [`skills/circuit-schematic/scripts/schematic.py`](skills/circuit-schematic/scripts/schematic.py) — deterministic schematic layout, ERC/geometry checks, SVG/PNG rendering, Analog Canvas style metrics, and parameterized Virtuoso SKILL export (`--map` accepts custom PDK `pin_offsets` and `orient` locally without hardcoding foundry data).
 - [`skills/analog-layout-flow/scripts/verify_review_manifest.py`](skills/analog-layout-flow/scripts/verify_review_manifest.py) — zero-dependency signoff review validator verifying 100% Calibre PEX GID coverage (including `<noref>`), recursive `.pex`/`.pxi` SHA-256 alignment, zero-null post-sim summaries, and forbidden overconfident wording checks (with a synthetic demo in `skills/analog-layout-flow/examples/diff_amp_demo/`).
-- [`scripts/privacy_audit.py`](scripts/privacy_audit.py) — zero-dependency privacy and secret scanner enforcing clean public commits (blocks foundry PDK names, local paths, private IPs, secrets, and personal identifiers).
+- [`scripts/privacy_audit.py`](scripts/privacy_audit.py) — zero-dependency privacy and secret scanner enforcing clean public commits (blocks foundry PDK names, local paths, private IPs, and secrets; person-specific identifiers go in a local uncommitted `--extra-patterns` file outside the tree, never in the repo).
 
 ```bash
 python3 scripts/eda_log_scan.py <logfile> --json            # summarize EDA log
