@@ -6,6 +6,7 @@ Run: python3 -m unittest discover -s tests -v
 from __future__ import annotations
 
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -20,8 +21,6 @@ class TestPrivacyAudit(unittest.TestCase):
             "model lib: tsmcN65 nch_mac",  # privacy-audit: ignore
             "path: /home/someone/work",  # privacy-audit: ignore
             "ip: 192.168.10.20",  # privacy-audit: ignore
-            "campus: libproxy.fudan.edu.cn",  # privacy-audit: ignore
-            "host: cage-vmware",  # privacy-audit: ignore
             "key: -----BEGIN OPENSSH PRIVATE KEY-----",  # privacy-audit: ignore
             "mail: alice@corp-secret.org",  # privacy-audit: ignore
         ])
@@ -30,8 +29,6 @@ class TestPrivacyAudit(unittest.TestCase):
             "foundry_pdk",
             "local_path",
             "private_ipv4",
-            "campus_domain",
-            "personal_host_or_user",
             "private_key",
             "email",
         ):
@@ -47,6 +44,33 @@ class TestPrivacyAudit(unittest.TestCase):
     def test_ignore_marker_skips_line(self):
         sample = "tsmcN65 example line  # privacy-audit: ignore\n"
         self.assertEqual(privacy_audit.scan_text(sample, "fixture.py", "public"), [])
+
+    def test_extra_patterns_catch_person_specific_identifiers(self):
+        # Synthetic identifiers only: real ones belong in a local,
+        # uncommitted extra-patterns file, never in this repository.
+        with tempfile.TemporaryDirectory() as d:
+            extra = Path(d) / "extra.txt"
+            extra.write_text("# local only\nmy_host\tworkstation-42\nsecret-project\n",
+                             encoding="utf-8")
+            rules = privacy_audit.load_extra_rules(extra)
+        sample = "host: workstation-42\nrepo: secret-project\n"
+        found = {f["rule"] for f in privacy_audit.scan_text(
+            sample, "fixture.txt", "public", extra_rules=rules)}
+        self.assertEqual(found, {"my_host", "extra_pattern_3"})
+
+    def test_extra_patterns_invalid_regex_does_not_echo_pattern(self):
+        with tempfile.TemporaryDirectory() as d:
+            extra = Path(d) / "extra.txt"
+            extra.write_text("([unclosed-secret\n", encoding="utf-8")
+            with self.assertRaises(ValueError) as ctx:
+                privacy_audit.load_extra_rules(extra)
+        self.assertNotIn("unclosed-secret", str(ctx.exception))
+
+    def test_extra_patterns_file_inside_tree_is_refused(self):
+        with self.assertRaises(SystemExit) as ctx:
+            privacy_audit.main(["--extra-patterns",
+                                str(REPO_ROOT / "extra.txt"), str(REPO_ROOT)])
+        self.assertEqual(ctx.exception.code, 2)
 
     def test_repository_is_clean(self):
         findings = privacy_audit.scan_repo(REPO_ROOT, profile="public")
