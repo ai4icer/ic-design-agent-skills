@@ -4,6 +4,14 @@
 Usage:
     python3 scripts/privacy_audit.py [--profile public|private] [root_dir]
     python3 scripts/privacy_audit.py --profile public . --json
+    python3 scripts/privacy_audit.py --profile public . \
+        --extra-patterns ~/.config/privacy-audit/extra.txt
+
+Person-specific identifiers (names, hosts, campus domains, machine
+paths) must never be committed as a denylist: publishing the list
+publishes the identifiers. Keep them in a local, uncommitted
+--extra-patterns file outside the scanned tree instead: one regex per
+line, optionally "name<TAB>regex"; blank lines and #-comments ignored.
 """
 from __future__ import annotations
 
@@ -29,21 +37,17 @@ COMMON_RULES: list[tuple[str, re.Pattern[str]]] = [
     ("api_key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")),
     ("cn_id_number", re.compile(r"(?<!\d)\d{17}[\dXx](?!\d)")),
     ("foundry_pdk", re.compile(r"\b(?:tsmc\w*|smic\w*|umc\w*|gf(?:12|14|22|28|40|65)\w*|nch_mac|pch_mac)\b", re.IGNORECASE)),
-    ("personal_host_or_user", re.compile(r"\b(?:riley63|userone|xunipc|cage-vm|cage-vmware)\b", re.IGNORECASE)),
 ]
 
 # Additional rules strictly enforced on public repositories.
 PUBLIC_ONLY_RULES: list[tuple[str, re.Pattern[str]]] = [
-    ("campus_domain", re.compile(r"\b(?:libproxy\.fudan|vpn\.pku|iaaa\.pku|thesis\.fudan|thesis\.lib\.pku|drm\.fudan)\b", re.IGNORECASE)),
-    ("campus_name", re.compile(r"(?i)\b(?:fudan|peking\s+university|pku)\b|复旦|北大|北京大学")),
-    ("personal_infra_word", re.compile(r"\b(?:Cage|DSH|Muse)\b")),
     ("local_path", re.compile(r"/home/[A-Za-z0-9_.-]+|/Users/[A-Za-z0-9_.-]+|/e/Project|[C-Z]:\\")),
     ("private_ipv4", re.compile(r"\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b")),
 ]
 
 # Additional rules for private backups (still forbid hardcoded local paths / LAN IPs).
 PRIVATE_ONLY_RULES: list[tuple[str, re.Pattern[str]]] = [
-    ("hardcoded_local_path", re.compile(r"E:\\Project\\AI\\Cage|/e/Project/AI/Cage|D:\\Software\\Umi-OCR_Paddle_v2\.1\.5|/home/riley63|/home/userone|/Users/[A-Za-z0-9_.-]+", re.IGNORECASE)),
+    ("local_path", re.compile(r"/home/[A-Za-z0-9_.-]+|/Users/[A-Za-z0-9_.-]+|[C-Z]:\\")),
     ("private_ipv4", re.compile(r"\b(?:192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3}|172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})\b")),
     ("hardcoded_password", re.compile(r"(?i)\b(?:password|passwd|cookie|token)\s*[:=]\s*['\"][^'\"<>{}\s]{8,}['\"]")),
 ]
@@ -57,11 +61,35 @@ ALLOWED_EMAIL_DOMAINS = (
 )
 
 
-def _rules_for(profile: str) -> list[tuple[str, re.Pattern[str]]]:
+def load_extra_rules(path: Path | str) -> list[tuple[str, re.Pattern[str]]]:
+    """Load person-specific patterns from a local, uncommitted file.
+
+    Error messages name only the line number, never the pattern text:
+    the pattern itself is the sensitive identifier.
+    """
+    rules: list[tuple[str, re.Pattern[str]]] = []
+    for lineno, raw in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, sep, pattern = line.partition("\t")
+        if not sep:
+            name, pattern = f"extra_pattern_{lineno}", line
+        name = name.strip()
+        if not re.fullmatch(r"[a-z0-9_-]+", name):
+            raise ValueError(f"extra patterns line {lineno}: invalid rule name")
+        try:
+            rules.append((name, re.compile(pattern.strip(), re.IGNORECASE)))
+        except re.error:
+            raise ValueError(f"extra patterns line {lineno}: invalid regex") from None
+    return rules
+
+
+def _rules_for(profile: str, extra_rules=None) -> list[tuple[str, re.Pattern[str]]]:
     if profile == "public":
-        return COMMON_RULES + PUBLIC_ONLY_RULES
+        return COMMON_RULES + PUBLIC_ONLY_RULES + list(extra_rules or [])
     if profile == "private":
-        return COMMON_RULES + PRIVATE_ONLY_RULES
+        return COMMON_RULES + PRIVATE_ONLY_RULES + list(extra_rules or [])
     raise ValueError(f"unknown profile: {profile!r}")
 
 
@@ -80,9 +108,9 @@ def _redact(text: str) -> str:
     return re.sub(r"[A-Za-z0-9_-]{24,}", "<REDACTED>", text.strip())[:140]
 
 
-def scan_text(text: str, rel_path: str = "<string>", profile: str = "public") -> list[dict]:
+def scan_text(text: str, rel_path: str = "<string>", profile: str = "public", extra_rules=None) -> list[dict]:
     """Scan a single text buffer and return structured findings."""
-    rules = _rules_for(profile)
+    rules = _rules_for(profile, extra_rules)
     findings: list[dict] = []
     for lineno, line in enumerate(text.splitlines(), 1):
         if IGNORE_MARKER in line:
@@ -110,7 +138,7 @@ def scan_text(text: str, rel_path: str = "<string>", profile: str = "public") ->
     return findings
 
 
-def scan_repo(root: Path | str, profile: str = "public") -> list[dict]:
+def scan_repo(root: Path | str, profile: str = "public", extra_rules=None) -> list[dict]:
     """Scan all eligible text files under root."""
     root_path = Path(root).resolve()
     self_rel = None
@@ -130,7 +158,7 @@ def scan_repo(root: Path | str, profile: str = "public") -> list[dict]:
             text = path.read_text(encoding="utf-8", errors="ignore")
         except OSError:
             continue
-        findings.extend(scan_text(text, rel_path=rel, profile=profile))
+        findings.extend(scan_text(text, rel_path=rel, profile=profile, extra_rules=extra_rules))
     return findings
 
 
@@ -139,9 +167,24 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("root", nargs="?", default=".", help="Directory to scan (default: .)")
     parser.add_argument("--profile", choices=("public", "private"), default="public")
     parser.add_argument("--json", action="store_true", help="Emit JSON output")
+    parser.add_argument("--extra-patterns", metavar="FILE",
+                        help="local uncommitted file with person-specific regexes, "
+                             "one per line (must live outside the scanned tree)")
     args = parser.parse_args(argv)
 
-    findings = scan_repo(args.root, profile=args.profile)
+    extra_rules = None
+    if args.extra_patterns:
+        extra_path = Path(args.extra_patterns).expanduser().resolve()
+        root_path = Path(args.root).resolve()
+        if extra_path == root_path or root_path in extra_path.parents:
+            parser.error("--extra-patterns file must live outside the scanned tree "
+                         "(committing the denylist would publish the identifiers)")
+        try:
+            extra_rules = load_extra_rules(extra_path)
+        except (OSError, ValueError) as e:
+            parser.error(f"--extra-patterns: {e}")
+
+    findings = scan_repo(args.root, profile=args.profile, extra_rules=extra_rules)
     if args.json:
         print(json.dumps({"profile": args.profile, "count": len(findings), "findings": findings}, ensure_ascii=False, indent=2))
     else:
